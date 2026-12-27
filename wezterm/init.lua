@@ -1,6 +1,8 @@
 local module = {}
 local wezterm = require("wezterm")
 local layout = require("layout")
+local scrollback = require("scrollback")
+local font = require("font")
 
 module.apply_to_config = function(config, super)
 	config.harfbuzz_features = {
@@ -17,14 +19,13 @@ module.apply_to_config = function(config, super)
 		brightness = 0.5,
 	}
 
-	config.font = wezterm.font("DepartureMono Nerd Font")
+	config.font = font.load_font()
 	config.window_padding = { left = 8, right = 8, top = 4, bottom = 4 }
 	config.window_background_gradient = {
 		colors = { "#000000", "#1A1A1A" },
 		noise = 128,
 		orientation = { Linear = { angle = -45.0 } },
 	}
-
 	config.keys = {
 		layout.bind_vim_aware(super, "k", layout.focus_pane),
 		layout.bind_vim_aware(super, "j", layout.next_pane),
@@ -41,12 +42,17 @@ module.apply_to_config = function(config, super)
 		{
 			key = "e",
 			mods = super,
-			action = require("scrollback").clear_scrollback,
+			action = scrollback.clear_scrollback,
 		},
 		{
 			key = "o",
 			mods = super,
-			action = require("scrollback").edit_command,
+			action = scrollback.edit_command,
+		},
+		{
+			key = "m",
+			mods = super,
+			action = font.change_font,
 		},
 	}
 	for i = 1, 9 do
