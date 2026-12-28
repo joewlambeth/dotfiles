@@ -2,6 +2,7 @@
 -- https://github.com/akinsho/dotfiles/blob/main/.config/nvim/plugin/statuscolumn.lua#L56-L72
 --
 
+local toggles = require("jlambeth.toggles")
 local left_window = nil
 
 vim.api.nvim_create_autocmd("WinEnter", {
@@ -117,8 +118,11 @@ function _G.STATUS_LINE()
 	local drawn_win = vim.api.nvim_get_current_win()
 	local focused = tonumber(vim.g.actual_curwin) == tonumber(drawn_win)
 
-	local autoformat_on = conform_toggle() == "ON" and "" or "󰜺"
-	local autoformat_highlight = conform_toggle() == "ON" and "%#StAFYes#" or "%#StAFNo#"
+	local autoformat_on = toggles.auto_format and "" or "󰜺"
+	local autoformat_highlight = toggles.auto_format and "%#StAFYes#" or "%#StAFNo#"
+
+	local autofold_on = toggles.auto_fold and "" or "󰜺"
+	local autofold_highlight = toggles.auto_fold and "%#StAFYes#" or "%#StAFNo#"
 
 	if vim.bo.readonly then
 		autoformat_on = "Read Only"
@@ -131,6 +135,7 @@ function _G.STATUS_LINE()
 		"%m",
 		" %y ",
 		"%=",
+		" Autofold: " .. autofold_on .. "  ",
 		" Autoformat: " .. autoformat_on .. "  ",
 		-- " %l,%c",
 	}
@@ -141,6 +146,7 @@ function _G.STATUS_LINE()
 		"%#StFlags#",
 		"%#StType#",
 		"%#StMid#",
+		autofold_highlight,
 		autoformat_highlight,
 		-- "%#StPos# %l,%c",
 	}
